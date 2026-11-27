@@ -1,0 +1,18 @@
+C4Component
+    title BigBallOfMud (X-Ray Logical Boundaries) (v1.0.0)
+
+    Container_Boundary(cnt_app, "BigBallOfMud.App") {
+        Component(cmp_api, "Checkout API", "Presentation", "BigBallOfMud.Api")
+        Component(cmp_contracts, "Shared Contracts", "SharedContract", "BigBallOfMud.Contracts")
+        Component(cmp_infra, "Infrastructure Adapters", "InfrastructureAdapter", "BigBallOfMud.Infrastructure")
+        Component(cmp_orders, "Orders Domain", "DomainCore", "BigBallOfMud.Orders")
+        Component(cmp_pricing, "Pricing Domain", "DomainCore", "BigBallOfMud.Pricing")
+    }
+
+    Rel(cmp_api, cmp_contracts, "InProcess / Synchronous", "calls=2, conn=Type, coChange=0.00")
+    Rel(cmp_api, cmp_orders, "InProcess / Synchronous", "calls=3, conn=Execution, coChange=0.00")
+    Rel(cmp_infra, cmp_contracts, "InProcess / Synchronous", "calls=3, conn=Type, coChange=0.00")
+    Rel(cmp_infra, cmp_orders, "InProcess / Port Implementation", "calls=2, conn=Name, coChange=0.00")
+    Rel(cmp_orders, cmp_contracts, "InProcess / Synchronous", "calls=8, conn=Type, coChange=0.00")
+    Rel(cmp_orders, cmp_pricing, "InProcess / Synchronous", "calls=2, conn=Execution, coChange=0.00")
+    Rel(cmp_pricing, cmp_contracts, "InProcess / Synchronous", "calls=3, conn=Type, coChange=0.00")

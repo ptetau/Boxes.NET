@@ -1,0 +1,13 @@
+<Project>
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <!-- Automatically activate Boxes.NET compile-time architecture enforcement once architecture.rules.json is generated -->
+  <ItemGroup Condition="Exists('$(MSBuildThisFileDirectory)architecture.rules.json')">
+    <AdditionalFiles Include="$(MSBuildThisFileDirectory)architecture.rules.json" />
+    <Analyzer Include="$(MSBuildThisFileDirectory)..\..\src\Boxes.Analyzer\bin\Debug\netstandard2.0\C4ArchitectureAnalyzer.dll" />
+  </ItemGroup>
+</Project>

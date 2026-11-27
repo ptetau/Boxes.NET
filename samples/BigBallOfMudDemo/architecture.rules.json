@@ -1,0 +1,167 @@
+{
+  "version": "1.0.0",
+  "systemId": "sys-bigballofmud",
+  "components": [
+    {
+      "componentId": "cmp-api",
+      "containerId": "cnt-app",
+      "assemblyName": "BigBallOfMud.App",
+      "rootNamespaces": [
+        "BigBallOfMud.Api"
+      ],
+      "markerAttribute": "cmp-api",
+      "stereotype": "Presentation",
+      "allowExternalInfra": false,
+      "allowedStereotypeTargets": [
+        "DomainCore",
+        "SharedContract"
+      ]
+    },
+    {
+      "componentId": "cmp-contracts",
+      "containerId": "cnt-app",
+      "assemblyName": "BigBallOfMud.App",
+      "rootNamespaces": [
+        "BigBallOfMud.Contracts"
+      ],
+      "markerAttribute": "cmp-contracts",
+      "stereotype": "SharedContract",
+      "allowExternalInfra": false,
+      "allowedStereotypeTargets": [
+        "SharedContract"
+      ]
+    },
+    {
+      "componentId": "cmp-orders",
+      "containerId": "cnt-app",
+      "assemblyName": "BigBallOfMud.App",
+      "rootNamespaces": [
+        "BigBallOfMud.Orders"
+      ],
+      "markerAttribute": "cmp-orders",
+      "stereotype": "DomainCore",
+      "allowExternalInfra": false,
+      "allowedStereotypeTargets": [
+        "DomainCore",
+        "SharedContract"
+      ]
+    },
+    {
+      "componentId": "cmp-pricing",
+      "containerId": "cnt-app",
+      "assemblyName": "BigBallOfMud.App",
+      "rootNamespaces": [
+        "BigBallOfMud.Pricing"
+      ],
+      "markerAttribute": "cmp-pricing",
+      "stereotype": "DomainCore",
+      "allowExternalInfra": false,
+      "allowedStereotypeTargets": [
+        "DomainCore",
+        "SharedContract"
+      ]
+    },
+    {
+      "componentId": "cmp-infra",
+      "containerId": "cnt-app",
+      "assemblyName": "BigBallOfMud.App",
+      "rootNamespaces": [
+        "BigBallOfMud.Infrastructure"
+      ],
+      "markerAttribute": "cmp-infra",
+      "stereotype": "InfrastructureAdapter",
+      "allowExternalInfra": true,
+      "allowedStereotypeTargets": [
+        "DomainCore",
+        "SharedContract",
+        "InfrastructureAdapter"
+      ]
+    }
+  ],
+  "allowedEdges": [
+    {
+      "relationshipId": "rel-01",
+      "sourceId": "cmp-api",
+      "targetId": "cmp-orders",
+      "allowedSymbolKinds": [
+        "Interface",
+        "Record",
+        "Enum",
+        "Class"
+      ]
+    },
+    {
+      "relationshipId": "rel-02",
+      "sourceId": "cmp-api",
+      "targetId": "cmp-contracts",
+      "allowedSymbolKinds": [
+        "Interface",
+        "Record",
+        "Enum"
+      ]
+    },
+    {
+      "relationshipId": "rel-03",
+      "sourceId": "cmp-orders",
+      "targetId": "cmp-pricing",
+      "allowedSymbolKinds": [
+        "Interface",
+        "Record",
+        "Enum",
+        "Class"
+      ]
+    },
+    {
+      "relationshipId": "rel-04",
+      "sourceId": "cmp-orders",
+      "targetId": "cmp-contracts",
+      "allowedSymbolKinds": [
+        "Interface",
+        "Record",
+        "Enum"
+      ]
+    },
+    {
+      "relationshipId": "rel-05",
+      "sourceId": "cmp-pricing",
+      "targetId": "cmp-contracts",
+      "allowedSymbolKinds": [
+        "Interface",
+        "Record",
+        "Enum"
+      ]
+    },
+    {
+      "relationshipId": "rel-06",
+      "sourceId": "cmp-infra",
+      "targetId": "cmp-orders",
+      "allowedSymbolKinds": [
+        "Interface",
+        "Record",
+        "Enum"
+      ]
+    },
+    {
+      "relationshipId": "rel-07",
+      "sourceId": "cmp-infra",
+      "targetId": "cmp-contracts",
+      "allowedSymbolKinds": [
+        "Interface",
+        "Record",
+        "Enum"
+      ]
+    }
+  ],
+  "forbiddenInfraPrefixes": [
+    "Microsoft.EntityFrameworkCore",
+    "System.Net.Http",
+    "System.IO",
+    "System.Data",
+    "Microsoft.Data.SqlClient",
+    "Npgsql",
+    "Dapper",
+    "StackExchange.Redis",
+    "Azure.Storage",
+    "Amazon.S3"
+  ]
+}

@@ -1,0 +1,234 @@
+{
+  "$schema": "https://c4engine.local/schemas/c4-ir-v1.json",
+  "version": "1.0.0",
+  "system": {
+    "id": "sys-bigballofmud",
+    "name": "BigBallOfMud (X-Ray Logical Boundaries)",
+    "containers": [
+      {
+        "id": "cnt-app",
+        "name": "BigBallOfMud.App",
+        "technology": ".NET 10 / C#",
+        "mapping": {
+          "assemblyName": "BigBallOfMud.App",
+          "projectPath": "src/BigBallOfMud.App/BigBallOfMud.App.csproj"
+        },
+        "components": [
+          {
+            "id": "cmp-api",
+            "name": "Checkout API",
+            "stereotype": "Presentation",
+            "mapping": {
+              "rootNamespaces": [
+                "BigBallOfMud.Api"
+              ],
+              "markerAttribute": "cmp-api"
+            },
+            "rules": {
+              "allowExternalInfra": false,
+              "allowedStereotypeTargets": [
+                "DomainCore",
+                "SharedContract"
+              ]
+            }
+          },
+          {
+            "id": "cmp-contracts",
+            "name": "Shared Contracts",
+            "stereotype": "SharedContract",
+            "mapping": {
+              "rootNamespaces": [
+                "BigBallOfMud.Contracts"
+              ],
+              "markerAttribute": "cmp-contracts"
+            },
+            "rules": {
+              "allowExternalInfra": false,
+              "allowedStereotypeTargets": [
+                "SharedContract"
+              ]
+            }
+          },
+          {
+            "id": "cmp-orders",
+            "name": "Orders Domain",
+            "stereotype": "DomainCore",
+            "mapping": {
+              "rootNamespaces": [
+                "BigBallOfMud.Orders"
+              ],
+              "markerAttribute": "cmp-orders"
+            },
+            "rules": {
+              "allowExternalInfra": false,
+              "allowedStereotypeTargets": [
+                "DomainCore",
+                "SharedContract"
+              ]
+            }
+          },
+          {
+            "id": "cmp-pricing",
+            "name": "Pricing Domain",
+            "stereotype": "DomainCore",
+            "mapping": {
+              "rootNamespaces": [
+                "BigBallOfMud.Pricing"
+              ],
+              "markerAttribute": "cmp-pricing"
+            },
+            "rules": {
+              "allowExternalInfra": false,
+              "allowedStereotypeTargets": [
+                "DomainCore",
+                "SharedContract"
+              ]
+            }
+          },
+          {
+            "id": "cmp-infra",
+            "name": "Infrastructure Adapters",
+            "stereotype": "InfrastructureAdapter",
+            "mapping": {
+              "rootNamespaces": [
+                "BigBallOfMud.Infrastructure"
+              ],
+              "markerAttribute": "cmp-infra"
+            },
+            "rules": {
+              "allowExternalInfra": true,
+              "allowedStereotypeTargets": [
+                "DomainCore",
+                "SharedContract",
+                "InfrastructureAdapter"
+              ]
+            }
+          }
+        ]
+      }
+    ],
+    "relationships": [
+      {
+        "id": "rel-01",
+        "sourceId": "cmp-api",
+        "targetId": "cmp-orders",
+        "protocol": "InProcess / Synchronous",
+        "allowedSymbolKinds": [
+          "Interface",
+          "Record",
+          "Enum",
+          "Class"
+        ],
+        "telemetry": {
+          "callSiteCount": 0,
+          "connascenceLevel": "Name",
+          "isBidirectional": false,
+          "gitCoChangeScore": 0.0
+        }
+      },
+      {
+        "id": "rel-02",
+        "sourceId": "cmp-api",
+        "targetId": "cmp-contracts",
+        "protocol": "InProcess / Synchronous",
+        "allowedSymbolKinds": [
+          "Interface",
+          "Record",
+          "Enum"
+        ],
+        "telemetry": {
+          "callSiteCount": 0,
+          "connascenceLevel": "Type",
+          "isBidirectional": false,
+          "gitCoChangeScore": 0.0
+        }
+      },
+      {
+        "id": "rel-03",
+        "sourceId": "cmp-orders",
+        "targetId": "cmp-pricing",
+        "protocol": "InProcess / Synchronous",
+        "allowedSymbolKinds": [
+          "Interface",
+          "Record",
+          "Enum",
+          "Class"
+        ],
+        "telemetry": {
+          "callSiteCount": 0,
+          "connascenceLevel": "Name",
+          "isBidirectional": false,
+          "gitCoChangeScore": 0.0
+        }
+      },
+      {
+        "id": "rel-04",
+        "sourceId": "cmp-orders",
+        "targetId": "cmp-contracts",
+        "protocol": "InProcess / Synchronous",
+        "allowedSymbolKinds": [
+          "Interface",
+          "Record",
+          "Enum"
+        ],
+        "telemetry": {
+          "callSiteCount": 0,
+          "connascenceLevel": "Type",
+          "isBidirectional": false,
+          "gitCoChangeScore": 0.0
+        }
+      },
+      {
+        "id": "rel-05",
+        "sourceId": "cmp-pricing",
+        "targetId": "cmp-contracts",
+        "protocol": "InProcess / Synchronous",
+        "allowedSymbolKinds": [
+          "Interface",
+          "Record",
+          "Enum"
+        ],
+        "telemetry": {
+          "callSiteCount": 0,
+          "connascenceLevel": "Type",
+          "isBidirectional": false,
+          "gitCoChangeScore": 0.0
+        }
+      },
+      {
+        "id": "rel-06",
+        "sourceId": "cmp-infra",
+        "targetId": "cmp-orders",
+        "protocol": "InProcess / Port Implementation",
+        "allowedSymbolKinds": [
+          "Interface",
+          "Record",
+          "Enum"
+        ],
+        "telemetry": {
+          "callSiteCount": 0,
+          "connascenceLevel": "Name",
+          "isBidirectional": false,
+          "gitCoChangeScore": 0.0
+        }
+      },
+      {
+        "id": "rel-07",
+        "sourceId": "cmp-infra",
+        "targetId": "cmp-contracts",
+        "protocol": "InProcess / Synchronous",
+        "allowedSymbolKinds": [
+          "Interface",
+          "Record",
+          "Enum"
+        ],
+        "telemetry": {
+          "callSiteCount": 0,
+          "connascenceLevel": "Type",
+          "isBidirectional": false,
+          "gitCoChangeScore": 0.0
+        }
+      }
+    ]
+  }
+}

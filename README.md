@@ -39,6 +39,9 @@ Boxes.NET closes the loop between high-level C4 architectural intent (`architect
 | `tests/Boxes.Core.Tests` | Unit tests for the verified functional core and JSON round-tripping. |
 | `tests/Boxes.Analyzer.Tests` | Roslyn analyzer tests for `C4ARCH001`–`C4ARCH004`. |
 | `tests/Boxes.Integration.Tests` | End-to-end 4-stage multi-project `.sln` integration test. |
+| `samples/BigBallOfMudDemo` | Worked demo: zero-boundary flat app → in-place `[Component]` X-ray → clean Hexagonal architecture → hardened with `C4ARCH001`–`C4ARCH004`. |
+| `samples/CommerceDemo` | Worked demo: modular monolith with bidirectional cycle & cross-container coupling → decoupled event-driven `Ledger`. |
+| `docs/manual.md` | Full User Manual with 8 real-world use cases, diagnostic recipes, and CLI reference. |
 
 ---
 
