@@ -1,0 +1,43 @@
+# Boxes.NET — Compact LLM & Coding-Agent Reference (`llms.txt`)
+
+Architecture-as-Code & Deterministic C4 Refactoring Engine for .NET solutions. Pure functional, Verifiable.NET + Z3 proved core (`Boxes.Core`), zero-dependency compile-time Roslyn analyzer (`C4ArchitectureAnalyzer.dll`), and stateless agent-first CLI (`c4`).
+
+## 1. Environment Variables
+- `BOXES_AGENT=1` — Elm-style diagnostics + single-line `<boxes-<cmd>>{...}</boxes-<cmd>>` JSON envelope; never prompts stdin; caps lists to `BOXES_MAX_ITEMS` (default `25`).
+- `BOXES_MAX_ITEMS=n` — Cap listed findings/smells/call-sites.
+- Pass `--format json` on any command for pure JSON (always includes `schemaVersion`, `command`, `status`, `exitCode`, `nextCommands[]`).
+
+## 2. Deterministic Exit Codes
+- `0` = Success / Conformant / Verified / Healthy
+- `1` = Drift detected (`c4 verify`), gated plan blocked (`PendingResolution`), sandbox violation (`InvalidScopeModification`), or failed `c4 doctor`
+- `2` = Invalid args / JSON / unknown component or command ID (returns `"suggestion": "..."` via Damerau-Levenshtein)
+
+## 3. Stateless Agent CLI Commands
+- `c4 status --sln App.sln [--fast]` — One-shot orientation + exact `nextCommands[]`.
+- `c4 init --sln App.sln [--harden]` — Extract baseline `architecture.c4.json`, compile `architecture.rules.json`, emit Mermaid + NetArchTest, optionally wire `C4ArchitectureAnalyzer.dll` into `Directory.Build.props`.
+- `c4 doctor --sln App.sln` — Check schema validity, `architecture.rules.json` freshness, MSBuild analyzer wiring, and live conformance.
+- `c4 query --sln App.sln [--components | --smells | --cycles | --who-depends-on <id> | --dependencies-of <id> | --call-sites <src> --to <tgt>]` — Targeted token-efficient architecture queries.
+- `c4 extract --sln App.sln [--baseline c4.json] [--write-baseline] [--git-commits N]` — Derive live `C4_v1` + Martin's Instability + Connascence + Git volatility.
+- `c4 verify --sln App.sln [--baseline c4.json]` — Verify conformance; Elm snippet + `Why:` + `Fix:` per violation.
+- `c4 mutate --in v1.json --out v2.json [--sln App.sln] --op "<op>" [--op ...] [--dry-run]` — Atomic C4 mutations (`add-component`, `rename-component`, `move-component`, `split-component`, `merge-components`, `add-rel`, `sever-rel`, `invert-dep`) with live Smell Delta + Blast-Radius Preview.
+- `c4 plan --from v1.json --to v2.json [--sln App.sln] [--resolve prompts.json]` — Compute deterministic ops vs obligations + Roslyn `AnalyzeDataFlow` AST context slices.
+- `c4 resolve --plan .c4engine/migration-plan.json --obligation obl-001 --pattern <Pattern> --prompt "<text>" [--scaffold "<compId:Kind:Name:C#Def>"] [--forbid "<ns>"] [--scoped-file "<path>"]` — Compile one obligation; promotes `PendingResolution` -> `ReadyToExecute` when `unresolvedCount == 0`.
+- `c4 apply --plan .c4engine/migration-plan.json --sln App.sln [--agent-cmd "<cmd>"]` — Stage A deterministic moves/scaffolds -> Stage B sandboxed agent (`BOXES_OBLIGATION_ID`, `BOXES_PROMPT_MD`, `BOXES_PROMPT_JSON`, `BOXES_SCOPED_FILES`) -> Stage C guardrails & post-condition verify -> `Verified`.
+- `c4 explain --code <C4ARCH001|C4ARCH002|C4ARCH003|C4ARCH004|C4ERR001|all>` — Rule rationale + fix recipe.
+
+## 4. Diagnostic Catalog (`C4ArchitectureAnalyzer.dll` via `architecture.rules.json`)
+- `C4ARCH001` (Error): Undeclared cross-component dependency `A -> B`. Fix: remove ref, invert via Port, or approve edge via `c4 mutate`.
+- `C4ARCH002` (Error): Illegal symbol kind across valid edge (e.g. concrete `Class` when `allowedSymbolKinds` is `[Interface, Record, Enum]`). Fix: depend on contract interface/record.
+- `C4ARCH003` (Warning): Unmapped type in architectural assembly. Fix: place in component `rootNamespaces` or add `[Component("cmp-id")]`.
+- `C4ARCH004` (Error): Forbidden external infrastructure (`System.IO`, `System.Net.Http`, EF Core, SQL, etc.) in `allowExternalInfra: false` component, or disallowed target stereotype. Fix: `invert-dep` behind a Port interface.
+- `C4ERR001` (Warning): Extractor-time unmapped architectural symbol.
+
+## 5. Symbol-to-Component Precedence
+1. Explicit `[Component("cmp-id")]` attribute on type or assembly.
+2. Longest `rootNamespaces` prefix match within container `assemblyName`.
+3. Unmapped (`C4ERR001` / `C4ARCH003`).
+
+## 6. Hard Agent Rules
+- NEVER silence `C4ARCH*` diagnostics with `#pragma warning disable`, `[SuppressMessage]`, or deleting `architecture.rules.json`.
+- ALWAYS inspect `c4 status --format json` first and follow `nextCommands[]`.
+- During Stage B scoped refactoring, NEVER modify files outside `scopedFiles` (or newly created adapter/port files inside the owning component's directory)—the SHA-256 sandbox rejects out-of-scope edits.

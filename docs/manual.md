@@ -334,12 +334,21 @@ Stage C automatically generates `tests/Architecture.Tests/ArchitectureConformanc
 
 ## 11. CLI Command Reference
 
+All commands support `--format text|elm|json`, `--agent` (or `BOXES_AGENT=1`), and `--max-items <N>`.
+
 | Command | Purpose | Key Flags |
 |---|---|---|
+| `c4 init` | One-command onboarding: baseline `architecture.c4.json`, `architecture.rules.json`, Mermaid, NetArchTest, and optional MSBuild analyzer wiring | `--sln <path>`, `--harden`, `--out-dir <dir>` |
+| `c4 status` | One-shot agent orientation reporting baseline/rules/plan state + exact `nextCommands[]` | `--sln <path>`, `--fast` |
+| `c4 doctor` | Verify C4-IR validity, `architecture.rules.json` freshness, MSBuild analyzer wiring, and live conformance | `--sln <path>` |
+| `c4 query` | Token-efficient targeted architecture queries (never dumps giant JSON into LLM context) | `--sln <path>`, `--components`, `--smells`, `--cycles`, `--who-depends-on <id>`, `--dependencies-of <id>`, `--call-sites <src> --to <tgt>` |
+| `c4 explain` | Instant structured rule rationale, severity, and fix commands (with typo suggestions) | `--code <C4ARCH001..004\|C4ERR001\|all>` |
 | `c4 extract` | Derive live `C4_v1`, telemetry, smells, Mermaid & Structurizr views | `--sln <path>`, `--baseline <c4.json>`, `--out-dir <dir>`, `--git-commits <N>`, `--write-baseline` |
-| `c4 verify` | Verify live codebase conformance against `architecture.c4.json` (non-zero exit on errors) | `--sln <path>`, `--baseline <c4.json>` |
+| `c4 verify` | Verify live codebase conformance against `architecture.c4.json` (Elm source snippets + non-zero exit on errors) | `--sln <path>`, `--baseline <c4.json>` |
+| `c4 mutate` | Stateless atomic C4 mutations with live Smell Delta, Blast-Radius Preview, and `"Did you mean ...?"` typo hints | `--in <v1.json>`, `--out <v2.json>`, `--sln <path>`, `--op "<mutation>"`, `--dry-run` |
 | `c4 codesign` | Interactive or scripted studio with smell inspection, atomic mutations, and live blast-radius preview | `--sln <path>`, `--out <c4.json>`, `--script <file>` |
 | `c4 plan` | Compute `Diff(C4_v1, C4_v2)`, slice AST DataFlow contexts, compile scoped prompt packages | `--from <v1.json>`, `--to <v2.json>`, `--sln <path>`, `--out <plan.json>`, `--resolve <prompts.json>`, `--non-interactive` |
+| `c4 resolve` | Stateless single-obligation prompt compiler advancing `PendingResolution` → `ReadyToExecute` | `--plan <plan.json>`, `--obligation <obl-id>`, `--pattern <Pattern>`, `--prompt "<text>"`, `--scaffold "<comp:Kind:Name:Def>"`, `--forbid "<ns>"`, `--scoped-file "<path>"` |
 | `c4 apply` | Execute `ReadyToExecute` plan (Stage A deterministic + Stage B sandboxed agent + Stage C guardrails & verify) | `--plan <plan.json>`, `--sln <path>`, `--agent-cmd <cmd>`, `--git-checkpoint`, `--run-tests` |
 
 ---

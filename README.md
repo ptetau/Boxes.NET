@@ -42,6 +42,8 @@ Boxes.NET closes the loop between high-level C4 architectural intent (`architect
 | `samples/BigBallOfMudDemo` | Worked demo: zero-boundary flat app → in-place `[Component]` X-ray → clean Hexagonal architecture → hardened with `C4ARCH001`–`C4ARCH004`. |
 | `samples/CommerceDemo` | Worked demo: modular monolith with bidirectional cycle & cross-container coupling → decoupled event-driven `Ledger`. |
 | `docs/manual.md` | Full User Manual with 8 real-world use cases, diagnostic recipes, and CLI reference. |
+| `AGENTS.md` / `llms.txt` | Agent UX operating guide & compact LLM reference sheet (`BOXES_AGENT=1`, `--format json\|elm`, stateless CLI). |
+| `agents/consumer-AGENTS.md` | Drop-in `AGENTS.md` snippet for .NET repositories enforcing architecture boundaries with Boxes.NET. |
 
 ---
 

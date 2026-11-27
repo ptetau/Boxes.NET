@@ -314,4 +314,55 @@ public sealed class CoreEngineTests
         Assert.Contains("ShouldNot().HaveDependencyOnAny(", netArch);
         Assert.Contains("Microsoft.EntityFrameworkCore", netArch);
     }
+
+    [Fact]
+    public void AgentUxEngine_ProvidesAccurateWorkflowGuidanceTypoRecoveryAndGraphQueries()
+    {
+        var arch = BuildSampleBillingArchitecture();
+
+        // 1. Typo suggestion via Damerau-Levenshtein
+        var ids = AgentUxEngine.CollectAllComponentIds(arch);
+        Assert.Equal("cmp-invoicing", AgentUxEngine.SuggestClosestId("cmp-invoicng", ids));
+        Assert.Equal("cmp-membership", AgentUxEngine.SuggestClosestId("membership", ids));
+
+        // 2. Graph query helpers
+        var deps = AgentUxEngine.FindDependenciesOf(arch, ComponentId.From("cmp-invoicing"));
+        Assert.Equal(2, deps.Count);
+        var dependents = AgentUxEngine.FindDependentsOf(arch, ComponentId.From("cmp-contracts"));
+        Assert.Single(dependents);
+        Assert.Equal("cmp-invoicing", dependents[0].SourceId.Value);
+
+        // 3. Workflow next-step guidance
+        var pendingGuidance = AgentUxEngine.RecommendNextStep(
+            hasBaseline: false,
+            hasRuleset: false,
+            hasPlan: true,
+            planStatus: MigrationPlanStatus.PendingResolution,
+            unresolvedObligations: NonNegativeCount.From(2),
+            verificationErrors: NonNegativeCount.From(0),
+            smellCount: NonNegativeCount.From(0));
+        Assert.True(pendingGuidance.IsBlocked);
+        Assert.Equal("PlanResolution", pendingGuidance.Phase);
+        Assert.Contains("c4 resolve", pendingGuidance.RecommendedCommand);
+
+        var readyGuidance = AgentUxEngine.RecommendNextStep(
+            hasBaseline: true,
+            hasRuleset: true,
+            hasPlan: true,
+            planStatus: MigrationPlanStatus.ReadyToExecute,
+            unresolvedObligations: NonNegativeCount.From(0),
+            verificationErrors: NonNegativeCount.From(0),
+            smellCount: NonNegativeCount.From(0));
+        Assert.False(readyGuidance.IsBlocked);
+        Assert.Contains("c4 apply", readyGuidance.RecommendedCommand);
+
+        // 4. Diagnostic help covers every diagnostic ID
+        foreach (var id in Enum.GetValues<ArchitectureDiagnosticId>())
+        {
+            var help = AgentUxEngine.GetDiagnosticHelp(id);
+            Assert.False(string.IsNullOrWhiteSpace(help.BannerTitle));
+            Assert.False(string.IsNullOrWhiteSpace(help.WhyItExists));
+            Assert.False(string.IsNullOrWhiteSpace(help.FixGuidance));
+        }
+    }
 }

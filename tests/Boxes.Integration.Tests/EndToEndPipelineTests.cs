@@ -272,6 +272,89 @@ public sealed class EndToEndPipelineTests
         }
     }
 
+    [Fact]
+    public async Task AgentUx_StatelessZeroReplWorkflow_WorksEndToEnd()
+    {
+        var tempRoot = Path.Combine(Path.GetTempPath(), "boxes-agent-ux-" + Guid.NewGuid().ToString("N")[..8]);
+        Directory.CreateDirectory(tempRoot);
+
+        try
+        {
+            var slnPath = await CreateSampleBillingSolutionAsync(tempRoot);
+
+            // 1. One-shot onboarding with MSBuild analyzer hardening (--format json)
+            Assert.Equal(0, await Program.Main(["init", "--sln", slnPath, "--harden", "--format", "json"]));
+            Assert.True(File.Exists(Path.Combine(tempRoot, "architecture.c4.json")));
+            Assert.True(File.Exists(Path.Combine(tempRoot, "architecture.rules.json")));
+            Assert.True(File.Exists(Path.Combine(tempRoot, "Directory.Build.props")));
+
+            // 2. Orientation & health check
+            Assert.Equal(0, await Program.Main(["status", "--sln", slnPath, "--format", "json"]));
+            Assert.Equal(0, await Program.Main(["doctor", "--sln", slnPath, "--format", "json"]));
+            Assert.Equal(0, await Program.Main(["explain", "--code", "C4ARCH004", "--format", "json"]));
+            Assert.Equal(2, await Program.Main(["explain", "--code", "C4ARCH009", "--format", "json"]));
+
+            // 3. Token-efficient targeted queries
+            Assert.Equal(0, await Program.Main(["query", "--sln", slnPath, "--components", "--format", "json"]));
+            Assert.Equal(0, await Program.Main(["query", "--sln", slnPath, "--smells", "--format", "json"]));
+            Assert.Equal(0, await Program.Main(["query", "--sln", slnPath, "--cycles", "--format", "json"]));
+
+            // Resolve actual extracted IDs
+            var baseline = C4JsonSerializer.DeserializeArchitecture(
+                await File.ReadAllTextAsync(Path.Combine(tempRoot, "architecture.c4.json"))).Value;
+            var billingId = baseline.System.Containers.SelectMany(c => c.Components)
+                .Single(c => c.Mapping.RootNamespaces.Any(n => n.Value.Contains("Invoicing"))).Id.Value;
+            var membershipId = baseline.System.Containers.SelectMany(c => c.Components)
+                .Single(c => c.Mapping.RootNamespaces.Any(n => n.Value.Contains("Membership"))).Id.Value;
+
+            Assert.Equal(0, await Program.Main(["query", "--sln", slnPath, "--who-depends-on", membershipId, "--format", "json"]));
+            Assert.Equal(0, await Program.Main(["query", "--sln", slnPath, "--dependencies-of", billingId, "--format", "json"]));
+            Assert.Equal(0, await Program.Main(["query", "--sln", slnPath, "--call-sites", billingId, "--to", membershipId, "--format", "json"]));
+
+            // 4. Stateless `c4 mutate`: typo returns exit code 2 with suggestion; valid op saves C4_v2
+            var v2Path = Path.Combine(tempRoot, "architecture.v2.json");
+            Assert.Equal(2, await Program.Main([
+                "mutate", "--in", Path.Combine(tempRoot, "architecture.c4.json"), "--out", v2Path,
+                "--op", $"sever-rel {billingId}-typo {membershipId}", "--format", "json"
+            ]));
+
+            Assert.Equal(0, await Program.Main([
+                "mutate", "--in", Path.Combine(tempRoot, "architecture.c4.json"), "--out", v2Path,
+                "--sln", slnPath,
+                "--op", $"sever-rel {billingId} {membershipId}",
+                "--format", "json"
+            ]));
+            Assert.True(File.Exists(v2Path));
+
+            // 5. Verify with --format elm --agent reports drift (exit 1)
+            Assert.Equal(1, await Program.Main(["verify", "--sln", slnPath, "--baseline", v2Path, "--format", "elm", "--agent"]));
+
+            // 6. Stateless `c4 plan` + `c4 resolve` advances PendingResolution -> ReadyToExecute without any REPL!
+            var planPath = Path.Combine(tempRoot, ".c4engine", "migration-plan.json");
+            Assert.Equal(0, await Program.Main([
+                "plan", "--from", Path.Combine(tempRoot, "architecture.c4.json"), "--to", v2Path,
+                "--sln", slnPath, "--out", planPath, "--format", "json"
+            ]));
+
+            Assert.Equal(0, await Program.Main([
+                "resolve", "--plan", planPath, "--obligation", "obl-001",
+                "--pattern", "EventDrivenLocalProjection",
+                "--forbid", "App.Membership.*",
+                "--prompt", "Replace MembershipRepository call with local snapshot event.",
+                "--format", "json"
+            ]));
+
+            var resolvedPlan = C4JsonSerializer.DeserializeMigrationPlan(await File.ReadAllTextAsync(planPath));
+            Assert.True(resolvedPlan.IsSuccess);
+            Assert.Equal(MigrationPlanStatus.ReadyToExecute, resolvedPlan.Value.Status);
+            Assert.Equal(0, resolvedPlan.Value.UnresolvedCount.Value);
+        }
+        finally
+        {
+            try { Directory.Delete(tempRoot, recursive: true); } catch { /* best effort cleanup */ }
+        }
+    }
+
     private sealed class DelegateCodingAgentRunner(
         Func<ObligationExecutionRequest, CancellationToken, Task<Result<Unit, ArchitectureError>>> handler)
         : ICodingAgentRunner
