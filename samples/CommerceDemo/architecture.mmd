@@ -1,0 +1,19 @@
+C4Component
+    title CommerceDemo (v1.0.0)
+
+    Container_Boundary(cnt_commerce_contracts, "Commerce.Contracts") {
+        Component(cmp_commerce_contracts, "Contracts", "SharedContract", "Commerce.Contracts")
+    }
+
+    Container_Boundary(cnt_commerce_core, "Commerce.Core") {
+        Component(cmp_commerce_core_invoicing, "Ledger", "DomainCore", "Commerce.Core.Ledger")
+        Component(cmp_commerce_core_orders, "Orders", "DomainCore", "Commerce.Core.Orders")
+    }
+
+    Container_Boundary(cnt_commerce_membership, "Commerce.Membership") {
+        Component(cmp_commerce_membership, "Membership", "ApplicationService", "Commerce.Membership")
+    }
+
+    Rel(cmp_commerce_core_invoicing, cmp_commerce_contracts, "InProcess / Synchronous", "calls=10, conn=Type, coChange=0.00")
+    Rel(cmp_commerce_core_orders, cmp_commerce_contracts, "InProcess / Synchronous", "calls=5, conn=Type, coChange=0.00")
+    Rel(cmp_commerce_core_orders, cmp_commerce_core_invoicing, "InProcess / Synchronous", "calls=3, conn=Execution, coChange=0.00")

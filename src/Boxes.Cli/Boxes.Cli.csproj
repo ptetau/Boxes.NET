@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>c4</AssemblyName>
+    <RootNamespace>Boxes.Cli</RootNamespace>
+    <PackAsTool>true</PackAsTool>
+    <ToolCommandName>c4</ToolCommandName>
+    <Description>CLI workbench for Architecture-as-Code &amp; Deterministic C4 Refactoring Engine (c4 extract, verify, codesign, plan, apply).</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Boxes.Core\Boxes.Core.csproj" />
+    <ProjectReference Include="..\Boxes.Roslyn\Boxes.Roslyn.csproj" />
+    <ProjectReference Include="..\Boxes.Analyzer\Boxes.Analyzer.csproj" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+</Project>

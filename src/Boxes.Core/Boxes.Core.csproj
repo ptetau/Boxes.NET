@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Description>Pure functional, formally verified (Verifiable.NET + Z3) core for the Architecture-as-Code &amp; Deterministic C4 Refactoring Engine.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="$(VerifiableNetRoot)\src\Verifiable.Contracts\Verifiable.Contracts.csproj" />
+    <ProjectReference Include="$(VerifiableNetRoot)\src\Verifiable.Generators\Verifiable.Generators.csproj"
+                      OutputItemType="Analyzer"
+                      ReferenceOutputAssembly="false" />
+    <ProjectReference Include="$(VerifiableNetRoot)\src\Verifiable.Analyzers\Verifiable.Analyzers.csproj"
+                      OutputItemType="Analyzer"
+                      ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+</Project>

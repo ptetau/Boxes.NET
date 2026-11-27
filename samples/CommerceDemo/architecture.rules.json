@@ -1,0 +1,88 @@
+{
+  "version": "1.0.0",
+  "systemId": "sys-commercedemo",
+  "components": [
+    {
+      "componentId": "cmp-commerce-contracts",
+      "containerId": "cnt-commerce-contracts",
+      "assemblyName": "Commerce.Contracts",
+      "rootNamespaces": [
+        "Commerce.Contracts"
+      ],
+      "stereotype": "SharedContract",
+      "allowExternalInfra": true,
+      "allowedStereotypeTargets": []
+    },
+    {
+      "componentId": "cmp-commerce-core-invoicing",
+      "containerId": "cnt-commerce-core",
+      "assemblyName": "Commerce.Core",
+      "rootNamespaces": [
+        "Commerce.Core.Ledger"
+      ],
+      "stereotype": "DomainCore",
+      "allowExternalInfra": false,
+      "allowedStereotypeTargets": []
+    },
+    {
+      "componentId": "cmp-commerce-core-orders",
+      "containerId": "cnt-commerce-core",
+      "assemblyName": "Commerce.Core",
+      "rootNamespaces": [
+        "Commerce.Core.Orders"
+      ],
+      "stereotype": "DomainCore",
+      "allowExternalInfra": false,
+      "allowedStereotypeTargets": []
+    },
+    {
+      "componentId": "cmp-commerce-membership",
+      "containerId": "cnt-commerce-membership",
+      "assemblyName": "Commerce.Membership",
+      "rootNamespaces": [
+        "Commerce.Membership"
+      ],
+      "stereotype": "ApplicationService",
+      "allowExternalInfra": true,
+      "allowedStereotypeTargets": []
+    }
+  ],
+  "allowedEdges": [
+    {
+      "relationshipId": "rel-01",
+      "sourceId": "cmp-commerce-core-invoicing",
+      "targetId": "cmp-commerce-contracts",
+      "allowedSymbolKinds": [
+        "Record"
+      ]
+    },
+    {
+      "relationshipId": "rel-04",
+      "sourceId": "cmp-commerce-core-orders",
+      "targetId": "cmp-commerce-contracts",
+      "allowedSymbolKinds": [
+        "Record"
+      ]
+    },
+    {
+      "relationshipId": "rel-05",
+      "sourceId": "cmp-commerce-core-orders",
+      "targetId": "cmp-commerce-core-invoicing",
+      "allowedSymbolKinds": [
+        "Class"
+      ]
+    }
+  ],
+  "forbiddenInfraPrefixes": [
+    "Microsoft.EntityFrameworkCore",
+    "System.Net.Http",
+    "System.IO",
+    "System.Data",
+    "Microsoft.Data.SqlClient",
+    "Npgsql",
+    "Dapper",
+    "StackExchange.Redis",
+    "Azure.Storage",
+    "Amazon.S3"
+  ]
+}

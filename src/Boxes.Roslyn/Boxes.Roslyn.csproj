@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Description>Imperative shell for Boxes.NET: MSBuildWorkspace extractor, Git volatility profiler, AST context slicer, Roslyn deterministic refactoring executor, scoped agent runner, and JSON serialization.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Build.Locator" Version="1.7.8" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp.Workspaces" Version="4.12.0" />
+    <PackageReference Include="Microsoft.CodeAnalysis.Workspaces.MSBuild" Version="4.12.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Boxes.Core\Boxes.Core.csproj" />
+    <ProjectReference Include="..\Boxes.Attributes\Boxes.Attributes.csproj" />
+    <ProjectReference Include="$(VerifiableNetRoot)\src\Verifiable.Contracts\Verifiable.Contracts.csproj" />
+    <ProjectReference Include="$(VerifiableNetRoot)\src\Verifiable.Analyzers\Verifiable.Analyzers.csproj"
+                      OutputItemType="Analyzer"
+                      ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,17 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Boxes.Analyzer/Boxes.Analyzer.csproj" />
+    <Project Path="src/Boxes.Attributes/Boxes.Attributes.csproj" />
+    <Project Path="src/Boxes.Cli/Boxes.Cli.csproj" />
+    <Project Path="src/Boxes.Core/Boxes.Core.csproj" />
+    <Project Path="src/Boxes.Roslyn/Boxes.Roslyn.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Boxes.Analyzer.Tests/Boxes.Analyzer.Tests.csproj" />
+    <Project Path="tests/Boxes.Core.Tests/Boxes.Core.Tests.csproj" />
+    <Project Path="tests/Boxes.Integration.Tests/Boxes.Integration.Tests.csproj" />
+  </Folder>
+  <Project Path="../Verifiable.NET/src/Verifiable.Analyzers/Verifiable.Analyzers.csproj" />
+  <Project Path="../Verifiable.NET/src/Verifiable.Contracts/Verifiable.Contracts.csproj" />
+  <Project Path="../Verifiable.NET/src/Verifiable.Generators/Verifiable.Generators.csproj" />
+</Solution>

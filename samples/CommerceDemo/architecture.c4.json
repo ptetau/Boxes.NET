@@ -1,0 +1,146 @@
+{
+  "$schema": "https://c4engine.local/schemas/c4-ir-v1.json",
+  "version": "1.0.0",
+  "system": {
+    "id": "sys-commercedemo",
+    "name": "CommerceDemo",
+    "containers": [
+      {
+        "id": "cnt-commerce-contracts",
+        "name": "Commerce.Contracts",
+        "technology": ".NET 10 / C#",
+        "mapping": {
+          "assemblyName": "Commerce.Contracts",
+          "projectPath": "src/Commerce.Contracts/Commerce.Contracts.csproj"
+        },
+        "components": [
+          {
+            "id": "cmp-commerce-contracts",
+            "name": "Contracts",
+            "stereotype": "SharedContract",
+            "mapping": {
+              "rootNamespaces": [
+                "Commerce.Contracts"
+              ]
+            },
+            "rules": {
+              "allowExternalInfra": true,
+              "allowedStereotypeTargets": []
+            }
+          }
+        ]
+      },
+      {
+        "id": "cnt-commerce-core",
+        "name": "Commerce.Core",
+        "technology": ".NET 10 / C#",
+        "mapping": {
+          "assemblyName": "Commerce.Core",
+          "projectPath": "src/Commerce.Core/Commerce.Core.csproj"
+        },
+        "components": [
+          {
+            "id": "cmp-commerce-core-invoicing",
+            "name": "Ledger",
+            "stereotype": "DomainCore",
+            "mapping": {
+              "rootNamespaces": [
+                "Commerce.Core.Ledger"
+              ]
+            },
+            "rules": {
+              "allowExternalInfra": false,
+              "allowedStereotypeTargets": []
+            }
+          },
+          {
+            "id": "cmp-commerce-core-orders",
+            "name": "Orders",
+            "stereotype": "DomainCore",
+            "mapping": {
+              "rootNamespaces": [
+                "Commerce.Core.Orders"
+              ]
+            },
+            "rules": {
+              "allowExternalInfra": false,
+              "allowedStereotypeTargets": []
+            }
+          }
+        ]
+      },
+      {
+        "id": "cnt-commerce-membership",
+        "name": "Commerce.Membership",
+        "technology": ".NET 10 / C#",
+        "mapping": {
+          "assemblyName": "Commerce.Membership",
+          "projectPath": "src/Commerce.Membership/Commerce.Membership.csproj"
+        },
+        "components": [
+          {
+            "id": "cmp-commerce-membership",
+            "name": "Membership",
+            "stereotype": "ApplicationService",
+            "mapping": {
+              "rootNamespaces": [
+                "Commerce.Membership"
+              ]
+            },
+            "rules": {
+              "allowExternalInfra": true,
+              "allowedStereotypeTargets": []
+            }
+          }
+        ]
+      }
+    ],
+    "relationships": [
+      {
+        "id": "rel-01",
+        "sourceId": "cmp-commerce-core-invoicing",
+        "targetId": "cmp-commerce-contracts",
+        "protocol": "InProcess / Synchronous",
+        "allowedSymbolKinds": [
+          "Record"
+        ],
+        "telemetry": {
+          "callSiteCount": 7,
+          "connascenceLevel": "Type",
+          "isBidirectional": false,
+          "gitCoChangeScore": 0
+        }
+      },
+      {
+        "id": "rel-04",
+        "sourceId": "cmp-commerce-core-orders",
+        "targetId": "cmp-commerce-contracts",
+        "protocol": "InProcess / Synchronous",
+        "allowedSymbolKinds": [
+          "Record"
+        ],
+        "telemetry": {
+          "callSiteCount": 7,
+          "connascenceLevel": "Type",
+          "isBidirectional": false,
+          "gitCoChangeScore": 0
+        }
+      },
+      {
+        "id": "rel-05",
+        "sourceId": "cmp-commerce-core-orders",
+        "targetId": "cmp-commerce-core-invoicing",
+        "protocol": "InProcess / Synchronous",
+        "allowedSymbolKinds": [
+          "Class"
+        ],
+        "telemetry": {
+          "callSiteCount": 3,
+          "connascenceLevel": "Execution",
+          "isBidirectional": false,
+          "gitCoChangeScore": 0
+        }
+      }
+    ]
+  }
+}

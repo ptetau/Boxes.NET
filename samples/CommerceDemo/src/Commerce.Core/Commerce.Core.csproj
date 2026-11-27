@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>Commerce.Core</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Commerce.Contracts\Commerce.Contracts.csproj" />
+    <ProjectReference Include="..\Commerce.Membership\Commerce.Membership.csproj" />
+  </ItemGroup>
+</Project>

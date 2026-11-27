@@ -1,0 +1,11 @@
+<Project>
+  <PropertyGroup>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Deterministic>true</Deterministic>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <VerifiableNetRoot Condition="'$(VerifiableNetRoot)' == ''">$(MSBuildThisFileDirectory)..\Verifiable.NET</VerifiableNetRoot>
+    <VerifiableClosedEnums>true</VerifiableClosedEnums>
+  </PropertyGroup>
+</Project>
